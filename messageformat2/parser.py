@@ -64,6 +64,10 @@ text_char = re.compile(r"^[\u0001-\u005b\u005d-\u007a\u007c\u007e-\U0010ffff]")
 # quoted-char: any code point except NULL, "\" and "|"
 quoted_char = re.compile(r"^[\u0001-\u005b\u005d-\u007b\u007d-\U0010ffff]")
 
+# Consume contiguous text without slicing the remaining message for each character.
+text_run = re.compile(text_char.pattern + "+")
+quoted_run = re.compile(quoted_char.pattern + "+")
+
 markup_start = re.compile(rf"^\{{(?:{_whitespace}|{_bidi})*[#/]")
 input_start = re.compile(r"^\.input")
 local_start = re.compile(r"^\.local")
@@ -281,7 +285,7 @@ def parse_pattern(queue: Queue) -> Pattern:
     string = ""
     while queue and not queue.matches(quoted_pattern_end):
         if queue.matches(text_char):
-            string += queue.pop()
+            string += queue.pop_match(text_run)
         elif queue.matches(escaped_char):
             string += queue.pop_match(escaped_char)[1]
         else:
@@ -466,7 +470,7 @@ def parse_quoted_literal(queue: Queue) -> Literal:
         if queue.matches(escaped_char):
             literal += queue.pop_match(escaped_char)[1]
         elif queue.matches(quoted_char):
-            literal += queue.pop()
+            literal += queue.pop_match(quoted_run)
         else:
             break
 
