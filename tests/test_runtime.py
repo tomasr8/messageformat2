@@ -69,6 +69,8 @@ def string_formatter_mutually_exclusive(value: Any, locale: Locale, options: dic
         ("Hello, World!", None, "Hello, World!"),
         ("Hello, {|World|}!", None, "Hello, World!"),
         ("Hello, {$name}!", {"name": "Alice"}, "Hello, Alice!"),
+        (r"订单📦 \{ref\} {$name} ready", {"name": "A1"}, "订单📦 {ref} A1 ready"),
+        (r"Before {|商品 {id} \| 📦|} after", None, "Before 商品 {id} | 📦 after"),
     ],
 )
 def test_parse_simple_message(message, inputs, formatted):
